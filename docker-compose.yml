@@ -1,0 +1,45 @@
+# Full stack: Postgres + Redis + collector API + Celery worker + demo shop v1 (recorded) and v2.
+services:
+  db:
+    image: postgres:16-alpine
+    environment: {POSTGRES_USER: tm, POSTGRES_PASSWORD: tm, POSTGRES_DB: tm}
+    volumes: [pgdata:/var/lib/postgresql/data]
+    healthcheck: {test: ["CMD-SHELL", "pg_isready -U tm"], interval: 5s, retries: 10}
+
+  redis:
+    image: redis:7-alpine
+    healthcheck: {test: ["CMD", "redis-cli", "ping"], interval: 5s, retries: 10}
+
+  api:
+    build: .
+    env_file: [.env]
+    environment: &env
+      DATABASE_URL: postgresql+psycopg2://tm:tm@db:5432/tm
+      REDIS_URL: redis://redis:6379/0
+    ports: ["9000:9000"]
+    depends_on: {db: {condition: service_healthy}, redis: {condition: service_healthy}}
+
+  worker:
+    build: .
+    command: celery -A timemachine.celery_app.celery worker --loglevel=INFO --concurrency=2
+    env_file: [.env]
+    environment: *env
+    depends_on: {db: {condition: service_healthy}, redis: {condition: service_healthy}}
+
+  shop-v1:
+    build: .
+    command: uvicorn --factory demo.shop:recorded_v1 --host 0.0.0.0 --port 8001
+    env_file: [.env]
+    environment:
+      TM_COLLECTOR: http://api:9000
+      TM_SESSION: demo
+    ports: ["8001:8001"]
+    depends_on: [api]
+
+  shop-v2:
+    build: .
+    command: uvicorn --factory demo.shop:plain_v2 --host 0.0.0.0 --port 8002
+    ports: ["8002:8002"]
+
+volumes:
+  pgdata:
