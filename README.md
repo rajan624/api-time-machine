@@ -118,7 +118,7 @@ Nothing below is an estimate.
 - **List diff is by index.** Reordered lists show as value changes. Matching list items by key (`id`) is a TODO.
 - **Non-JSON bodies** are compared as plain text, and non-JSON request bodies are not masked.
 - **Recorder** keeps up to 256 KB per body and does not support streaming responses well.
-- **Docker setup** was written but not run in the build environment (no Docker daemon there). The no-Docker path and all tests were run.
+- **Docker setup** was written but not run in the build environment (no Docker daemon there). What was run: all tests, the no-Docker demo, and the same flow with a real Redis broker + a separate Celery worker process (SQLite instead of Postgres).
 - Single shared token for auth. Fine for a team tool, not multi-tenant.
 
 ## Roadmap
