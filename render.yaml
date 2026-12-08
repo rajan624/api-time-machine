@@ -1,0 +1,29 @@
+services:
+  - type: web
+    name: api-time-machine
+    runtime: python
+    plan: free
+    region: singapore
+    buildCommand: pip install -r requirements.txt
+    startCommand: uvicorn timemachine.main:app --host 0.0.0.0 --port $PORT
+    healthCheckPath: /health
+    envVars:
+      - key: PYTHON_VERSION
+        value: 3.12.10
+      - key: DATABASE_URL
+        sync: false
+      - key: INGEST_TOKEN
+        generateValue: true
+      - key: CELERY_EAGER
+        value: "true"
+  - type: web
+    name: api-time-machine-shop-v2
+    runtime: python
+    plan: free
+    region: singapore
+    buildCommand: pip install -r requirements.txt
+    startCommand: uvicorn --factory demo.shop:plain_v2 --host 0.0.0.0 --port $PORT
+    healthCheckPath: /health
+    envVars:
+      - key: PYTHON_VERSION
+        value: 3.12.10
