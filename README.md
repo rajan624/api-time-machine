@@ -1,5 +1,9 @@
 # API Time Machine
 
+**Live API docs:** https://api-time-machine-mt2a.onrender.com/docs (calls need an API token)
+
+_Free hosting: the first request after a quiet spell can take about a minute, and demo data resets on restart (the live copy uses SQLite)._
+
 **Record real API traffic. Replay it on your new version. Find out what will break before you deploy.**
 
 Unit tests check what you *thought* of. Real traffic contains what clients *actually* send.
